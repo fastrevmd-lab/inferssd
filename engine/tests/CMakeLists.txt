@@ -133,6 +133,12 @@ add_test(NAME q2_0 COMMAND test-q2_0)
 set_property(TEST q2_0 PROPERTY LABELS unit)
 inferssd_ci_test(test-q2_0 q2_0)
 
+# The standard the engine's sources are written for, whatever the compiler's default (test-cxx-standard.cpp).
+add_executable(test-cxx-standard ssd/test-cxx-standard.cpp)
+add_test(NAME cxx_standard COMMAND test-cxx-standard)
+set_property(TEST cxx_standard PROPERTY LABELS unit)
+inferssd_ci_test(test-cxx-standard cxx_standard)
+
 # The queries answered before the parser loads backends (common_params_answer_query): the real parser, compiled here with
 # its backend loader turned into a tripwire, so the test needs no GPU. The parser's --license reads LICENSES, which
 # llama-common does not export from its DLL on Windows, so the test compiles its own copy.
