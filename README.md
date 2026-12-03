@@ -104,7 +104,7 @@ mrfakename's Q8_0 keeps the official bit widths: routed experts stay native 4-bi
 | RTX&nbsp;5060&nbsp;Ti | Intel&nbsp;Core&nbsp;3&nbsp;100U&nbsp;(6) | RTX&nbsp;5060&nbsp;Ti | 8&nbsp;GB&nbsp;+&nbsp;16&nbsp;GB&nbsp;VRAM | 2&nbsp;TB&nbsp;PCIe&nbsp;4&nbsp;×4 |
 | RTX&nbsp;5090 | Intel&nbsp;Core&nbsp;Ultra&nbsp;5&nbsp;230F&nbsp;(10) | RTX&nbsp;5090 | 32&nbsp;GB&nbsp;+&nbsp;32&nbsp;GB&nbsp;VRAM | 2&nbsp;TB&nbsp;PCIe&nbsp;5&nbsp;×4 |
 | DGX&nbsp;Spark | NVIDIA&nbsp;GB10&nbsp;(20) | Blackwell | 128&nbsp;GB&nbsp;unified | 4&nbsp;TB&nbsp;PCIe&nbsp;5&nbsp;×4 |
-| Strix&nbsp;Halo | AMD&nbsp;Ryzen&nbsp;AI&nbsp;Max+&nbsp;395&nbsp;(16) | Radeon&nbsp;8060S | 128&nbsp;GB&nbsp;unified | 2&nbsp;TB&nbsp;PCIe&nbsp;4&nbsp;×4&nbsp;(DRAM-less) |
+| Strix&nbsp;Halo | AMD&nbsp;Ryzen&nbsp;AI&nbsp;Max+&nbsp;395&nbsp;(16) | Radeon&nbsp;8060S | 128&nbsp;GB&nbsp;unified | 4&nbsp;TB&nbsp;Samsung&nbsp;990&nbsp;PRO, PCIe&nbsp;4&nbsp;×4 |
 
 Unified memory is shared by the CPU and GPU. SSD capacities are nominal. See [hardware details](docs/benchmark.md#hardware-details) for SSD models, CPU core layouts, and configuration notes.
 
@@ -120,7 +120,7 @@ Unified memory is shared by the CPU and GPU. SSD capacities are nominal. See [ha
 <tr><td>RTX 5060 Ti</td><td align="right">6.950</td><td align="right">7.020</td><td align="right"><b>75.100</b>&nbsp;(10.81×)</td><td align="right">0.242</td><td align="right">0.900</td><td align="right"><b>2.550</b>&nbsp;(10.54×)</td></tr>
 <tr><td>RTX 5090</td><td align="right">8.060</td><td align="right">39.210</td><td align="right"><b>164.500</b>&nbsp;(20.41×)</td><td align="right">0.867</td><td align="right">1.878</td><td align="right"><b>7.270</b>&nbsp;(8.39×)</td></tr>
 <tr><td>DGX Spark</td><td align="right">2.730</td><td align="right">0.826</td><td align="right"><b>127.500</b>&nbsp;(46.70×)</td><td align="right">1.608</td><td align="right">0.356</td><td align="right"><b>7.260</b>&nbsp;(4.51×)</td></tr>
-<tr><td>Strix&nbsp;Halo</td><td align="right">timeout</td><td align="right">N/T</td><td align="right"><b>41.758</b></td><td align="right">timeout</td><td align="right">N/T</td><td align="right"><b>2.543</b></td></tr>
+<tr><td>Strix&nbsp;Halo</td><td align="right">timeout</td><td align="right">2.313</td><td align="right"><b>51.680</b></td><td align="right">timeout</td><td align="right">1.096</td><td align="right"><b>5.357</b></td></tr>
 </tbody>
 </table>
 
@@ -136,13 +136,13 @@ Unified memory is shared by the CPU and GPU. SSD capacities are nominal. See [ha
 <tr><td>RTX 5060 Ti</td><td align="right">3.410</td><td align="right">N/S</td><td align="right"><b>52.100</b>&nbsp;(15.28×)</td><td align="right">0.059</td><td align="right">N/S</td><td align="right"><b>0.219</b>&nbsp;(3.71×)</td></tr>
 <tr><td>RTX 5090</td><td align="right">4.000</td><td align="right">N/S</td><td align="right"><b>106.600</b>&nbsp;(26.65×)</td><td align="right">0.155</td><td align="right">N/S</td><td align="right"><b>1.520</b>&nbsp;(9.81×)</td></tr>
 <tr><td>DGX Spark</td><td align="right">1.740</td><td align="right">N/S</td><td align="right"><b>83.900</b>&nbsp;(48.22×)</td><td align="right">0.120</td><td align="right">N/S</td><td align="right"><b>2.140</b>&nbsp;(17.83×)</td></tr>
-<tr><td>Strix&nbsp;Halo</td><td align="right">timeout</td><td align="right">N/S</td><td align="right"><b>33.431</b></td><td align="right">timeout</td><td align="right">N/S</td><td align="right"><b>0.656</b></td></tr>
+<tr><td>Strix&nbsp;Halo</td><td align="right">timeout</td><td align="right">N/S</td><td align="right"><b>18.306</b></td><td align="right">timeout</td><td align="right">N/S</td><td align="right"><b>1.353</b></td></tr>
 </tbody>
 </table>
 
 **N/S:** Muse is not currently supported by Colibri.
 
-**Strix Halo** (added on this fork, ROCm 7.2.4, measured with `bench/final_chat.py`, n = 1, OS page cache dropped before each server start): **N/T** means Colibri was not tested. **timeout** means llama.cpp produced no token before the request deadline (DeepSeek: 7,000 s, so prefill below 0.59 token/s; Muse: capped at 30 min, so prefill below 2.34 token/s), so no speedup is shown. llama.cpp ran routed experts on the CPU, memory-mapped from the GGUF (DeepSeek: vcruz305/llama.cpp `5210c7c`; Muse: ggml-org/llama.cpp `616c931`), with input token IDs identical to InferSSD's. InferSSD on Muse used `--set prefetch.depth=32`; at the default 64 the first request fails on unified memory ([fork issue #1](https://github.com/fastrevmd-lab/inferssd/issues/1)).
+**Strix Halo** (added on this fork, ROCm 7.2.4, measured with `bench/final_chat.py`, n = 1, OS page cache dropped before each server start; models on a dedicated 4 TB Samsung 990 PRO, XFS, re-measured 2026-12-03): **timeout** means llama.cpp produced no token before the 7,200 s request deadline (prefill below 0.57 token/s for DeepSeek and 0.59 token/s for Muse), so no speedup is shown. llama.cpp ran routed experts on the CPU, memory-mapped from the GGUF (DeepSeek: vcruz305/llama.cpp `5210c7c`; Muse: ggml-org/llama.cpp `616c931`), with input token IDs identical to InferSSD's. Colibri ran `bf24429` on the official Safetensors (revision `1bae0e1`) with the native CPU backend, 16 threads and 8 cached experts per layer, fed the same input token IDs; its timing patch is this fork's own (EOS suppressed, per-token timestamps), not upstream's unpublished one. InferSSD on Muse used `--set prefetch.depth=32`; at the default 64 the first request fails on unified memory ([fork issue #1](https://github.com/fastrevmd-lab/inferssd/issues/1)). Against the earlier run on the 2 TB DRAM-less system drive, InferSSD decode roughly doubled on both models; Muse prefill fell from 33.431 to 18.306 token/s, which is not yet explained.
 
 ## Get started
 
